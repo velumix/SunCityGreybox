@@ -212,50 +212,58 @@ function drawDistricts2D(ctx: CanvasRenderingContext2D, data: RenderContextData)
 function drawBlocksAndRoads2D(ctx: CanvasRenderingContext2D, data: RenderContextData): void {
   const { cam, cw, ch } = data;
 
-  // Real surveyed curved sidewalk blocks from Roblox Studio
+  // 1) Razor-smooth vector asphalt road corridors underneath
+  if (data.layers.roads) {
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    for (const r of data.roads) {
+      const a = worldToScreen2D(r.ax, r.az, cam, cw, ch);
+      const c = worldToScreen2D(r.cx, r.cz, cam, cw, ch);
+      const b = worldToScreen2D(r.bx, r.bz, cam, cw, ch);
+      ctx.strokeStyle = '#151d30';
+      ctx.lineWidth = Math.max(3, r.width * cam.zoom);
+      ctx.beginPath();
+      ctx.moveTo(a.x, a.y);
+      ctx.quadraticCurveTo(c.x, c.y, b.x, b.y);
+      ctx.stroke();
+    }
+    for (const it of data.intersections) {
+      const p = worldToScreen2D(it.x, it.z, cam, cw, ch);
+      ctx.fillStyle = '#192238';
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, Math.max(2, it.r * 0.6 * cam.zoom), 0, Math.PI * 2);
+      ctx.fill();
+    }
+    for (const r of data.roads) {
+      const a = worldToScreen2D(r.ax, r.az, cam, cw, ch);
+      const c = worldToScreen2D(r.cx, r.cz, cam, cw, ch);
+      const b = worldToScreen2D(r.bx, r.bz, cam, cw, ch);
+      ctx.strokeStyle = hexToRgba(ROAD_COLORS[r.group], 0.52);
+      ctx.lineWidth = Math.max(1, 2.8 * cam.zoom);
+      ctx.setLineDash([Math.max(4, 14 * cam.zoom), Math.max(3, 10 * cam.zoom)]);
+      ctx.beginPath();
+      ctx.moveTo(a.x, a.y);
+      ctx.quadraticCurveTo(c.x, c.y, b.x, b.y);
+      ctx.stroke();
+    }
+    ctx.setLineDash([]);
+    ctx.restore();
+  }
+
+  // 2) Smooth SDF-surveyed curved sidewalk blocks cleanly raised between avenues
   if (data.layers.pads) {
     ctx.save();
     for (const poly of data.blockPolys) {
       traceWorldPoly2D(ctx, poly, cam, cw, ch);
-      ctx.fillStyle = 'rgba(24, 34, 54, 0.72)';
+      ctx.fillStyle = 'rgba(22, 31, 50, 0.84)';
       ctx.fill();
-      ctx.strokeStyle = 'rgba(100, 116, 139, 0.36)';
-      ctx.lineWidth = 1;
+      ctx.strokeStyle = 'rgba(100, 116, 139, 0.42)';
+      ctx.lineWidth = 1.1;
       ctx.stroke();
     }
     ctx.restore();
   }
-
-  if (!data.layers.roads) return;
-
-  ctx.save();
-  // Exact surveyed Studio asphalt silhouette
-  for (const poly of data.roadPolys) {
-    traceWorldPoly2D(ctx, poly, cam, cw, ch);
-    ctx.fillStyle = '#131a2a';
-    ctx.fill();
-    ctx.strokeStyle = 'rgba(56, 232, 255, 0.16)';
-    ctx.lineWidth = 1;
-    ctx.stroke();
-  }
-
-  // Colored arterial centerlines & intersections for instant avenue recognition
-  ctx.lineCap = 'round';
-  ctx.lineJoin = 'round';
-  for (const r of data.roads) {
-    const a = worldToScreen2D(r.ax, r.az, cam, cw, ch);
-    const c = worldToScreen2D(r.cx, r.cz, cam, cw, ch);
-    const b = worldToScreen2D(r.bx, r.bz, cam, cw, ch);
-    ctx.strokeStyle = hexToRgba(ROAD_COLORS[r.group], 0.48);
-    ctx.lineWidth = Math.max(1, 2.8 * cam.zoom);
-    ctx.setLineDash([Math.max(4, 14 * cam.zoom), Math.max(3, 10 * cam.zoom)]);
-    ctx.beginPath();
-    ctx.moveTo(a.x, a.y);
-    ctx.quadraticCurveTo(c.x, c.y, b.x, b.y);
-    ctx.stroke();
-  }
-  ctx.setLineDash([]);
-  ctx.restore();
 }
 
 function drawExistingBuildings2D(ctx: CanvasRenderingContext2D, data: RenderContextData): void {

@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sun City RP — City Map Review</title>
+  </head>
+  <body>
+    <canvas id="mapCanvas"></canvas>
+
+    <!-- Floating HUD (100% overlay; canvas fills entire viewport behind it) -->
+    <div id="hudLayer" class="hud-layer">
+      <!-- Top-Left: Brand + Layer Chips + Quick Find -->
+      <div class="hud-top-left">
+        <div class="glass-pill brand-pill">
+          <span class="live-dot" id="liveDot" title="Live HMR Connected"></span>
+          <span class="brand-name">SUN CITY RP</span>
+          <span class="pill-sep"></span>
+          <span class="brand-counts" id="headerCounts">56 Built · 79 Planned</span>
+        </div>
+
+        <div class="glass-pill chip-bar" id="layerBar">
+          <button class="chip active" data-layer="existing" title="Toggle Existing Studio Buildings">
+            <span class="dot" style="background:#94a3b8"></span>Built
+          </button>
+          <button class="chip active" data-layer="planned" title="Toggle Planned Buildings">
+            <span class="dot" style="background:#34f5c5"></span>Planned
+          </button>
+          <button class="chip active" data-layer="districts" title="Toggle Island Districts">
+            <span class="dot" style="background:#ff5fa2"></span>Districts
+          </button>
+          <button class="chip active" data-layer="roads" title="Toggle Road Network">
+            <span class="dot" style="background:#38e8ff"></span>Roads
+          </button>
+          <button class="chip" data-layer="turf" title="Toggle Turf Zones">
+            <span class="dot" style="background:#b57bff"></span>Turf
+          </button>
+          <button class="chip active" data-layer="labels" title="Toggle Building Labels">
+            Labels
+          </button>
+        </div>
+
+        <button class="glass-pill icon-pill" id="btnSearch" title="Find Building or Jump to District (/)">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <circle cx="11" cy="11" r="7.5" />
+            <line x1="20" y1="20" x2="16.5" y2="16.5" />
+          </svg>
+          <span>Find</span>
+          <kbd>/</kbd>
+        </button>
+      </div>
+
+      <!-- Quick Search / District Jump Popover -->
+      <div class="search-popover" id="searchPopover" hidden>
+        <div class="search-head">
+          <input
+            type="text"
+            id="searchInput"
+            placeholder="Search building, lot ID, or district..."
+            autocomplete="off"
+          />
+          <button class="mini-close" id="searchClose" title="Close (Esc)">×</button>
+        </div>
+        <div class="district-jumps" id="districtJumps"></div>
+        <div class="search-results" id="searchResults"></div>
+      </div>
+
+      <!-- Top-Right: View Switch + Fit + Fullscreen + Zen + Compass -->
+      <div class="hud-top-right">
+        <div class="glass-pill iso-bar" id="isoBar" hidden>
+          <button class="chip" id="btnOrbitL" title="Orbit Left (Q)">↺ Q</button>
+          <span class="iso-label" id="isoLabel">NE</span>
+          <button class="chip" id="btnOrbitR" title="Orbit Right (E)">E ↻</button>
+        </div>
+
+        <div class="glass-pill seg-pill">
+          <button class="chip active" id="btn2D" title="2D Top-Down Plan (Tab)">2D</button>
+          <button class="chip" id="btnIso" title="2.5D Isometric Skyline (Tab)">2.5D</button>
+        </div>
+
+        <div class="glass-pill seg-pill">
+          <button class="chip" id="btnFit" title="Fit Entire City (F)">Fit</button>
+          <button class="chip" id="btnFullscreen" title="Toggle Browser Fullscreen">Full</button>
+          <button class="chip" id="btnZen" title="Hide HUD for Pure Map (H)">Hide</button>
+        </div>
+
+        <div class="compass-pill" title="Map Orientation">
+          <svg id="compassSvg" width="38" height="38" viewBox="0 0 48 48">
+            <circle cx="24" cy="24" r="21" fill="none" stroke="rgba(56,232,255,0.24)" stroke-width="1" />
+            <polygon points="24,5 27.5,22 24,18.5 20.5,22" fill="#ff5fa2" />
+            <polygon points="24,43 27.5,26 24,29.5 20.5,26" fill="#475569" />
+            <text x="24" y="14" text-anchor="middle" fill="#f8fafc" font-size="8" font-weight="700" font-family="monospace">N</text>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Bottom-Left: Minimal Coordinate & District Readout -->
+      <div class="hud-bottom-left glass-pill">
+        <span class="coord-district" id="hudDistrict">Civic Center</span>
+        <span class="pill-sep"></span>
+        <span class="mono" id="hudCoords">X: 0, Z: 0</span>
+        <span class="pill-sep"></span>
+        <span class="mono dim" id="hudMeters">0m, 0m</span>
+        <span class="pill-sep"></span>
+        <div class="scale-wrap">
+          <span class="scale-bar" id="scaleBar"></span>
+          <span class="mono dim" id="scaleText">100s</span>
+        </div>
+      </div>
+
+      <!-- Bottom-Right: Contextual Inspect Card (only visible when an item is clicked) -->
+      <div class="inspect-card" id="inspectCard" hidden></div>
+    </div>
+
+    <!-- Zen Mode Restore Pill -->
+    <button class="zen-restore glass-pill" id="btnZenRestore" hidden title="Show HUD (H)">
+      Show HUD <kbd>H</kbd>
+    </button>
+
+    <!-- Floating Cursor Tooltip -->
+    <div class="tooltip" id="tooltip" hidden></div>
+
+    <!-- Subtle Live Update / Copy Toast -->
+    <div class="toast" id="toast" hidden></div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

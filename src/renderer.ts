@@ -15,6 +15,8 @@ import type {
   ViewMode,
 } from './types';
 
+import type { MiamiRefLandmark } from './data/miamiOverlay';
+
 export interface RenderContextData {
   districts: readonly IslandDistrict[];
   roads: readonly RoadCurve[];
@@ -23,6 +25,8 @@ export interface RenderContextData {
   beachPolys: readonly Polygon2D[];
   roadPolys: readonly Polygon2D[];
   blockPolys: readonly Polygon2D[];
+  miamiRefBuildings: readonly Polygon2D[];
+  miamiRefLandmarks: readonly MiamiRefLandmark[];
   existing: readonly ExistingBuilding[];
   planned: readonly PlannedBuilding[];
   turf: readonly TurfNode[];
@@ -478,11 +482,44 @@ function drawLabels2D(ctx: CanvasRenderingContext2D, data: RenderContextData): v
   ctx.restore();
 }
 
+function drawMiamiRefOverlay2D(ctx: CanvasRenderingContext2D, data: RenderContextData): void {
+  if (!data.layers.miamiRef) return;
+  const { cam, cw, ch } = data;
+
+  ctx.save();
+  ctx.fillStyle = 'rgba(255, 184, 77, 0.08)';
+  ctx.strokeStyle = 'rgba(255, 184, 77, 0.28)';
+  ctx.lineWidth = 0.8;
+  for (const poly of data.miamiRefBuildings) {
+    traceWorldPoly2D(ctx, poly, cam, cw, ch);
+    ctx.fill();
+    ctx.stroke();
+  }
+
+  if (cam.zoom >= 0.22) {
+    ctx.font = '700 8.5px monospace';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    for (const lm of data.miamiRefLandmarks) {
+      const p = worldToScreen2D(lm.x, lm.z, cam, cw, ch);
+      if (p.x < -80 || p.x > cw + 80 || p.y < -30 || p.y > ch + 30) continue;
+      const tag = lm.kind === 'park' ? `★ ${lm.name}` : lm.name;
+      const tw = ctx.measureText(tag).width;
+      ctx.fillStyle = 'rgba(18, 12, 6, 0.85)';
+      ctx.fillRect(p.x - tw * 0.5 - 3, p.y - 6, tw + 6, 12);
+      ctx.fillStyle = lm.kind === 'park' ? '#34f5c5' : '#ffb84d';
+      ctx.fillText(tag, p.x, p.y);
+    }
+  }
+  ctx.restore();
+}
+
 function render2D(ctx: CanvasRenderingContext2D, data: RenderContextData): void {
   drawPeninsulaAndWater2D(ctx, data);
   drawGrid2D(ctx, data);
   drawDistricts2D(ctx, data);
   drawBlocksAndRoads2D(ctx, data);
+  drawMiamiRefOverlay2D(ctx, data);
   drawExistingBuildings2D(ctx, data);
   drawPlannedParcels2D(ctx, data);
   drawTurf2D(ctx, data);

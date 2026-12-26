@@ -140,6 +140,7 @@ export interface MapLayers {
   existing: boolean;
   planned: boolean;
   turf: boolean;
+  miamiRef: boolean;
   grid: boolean;
   labels: boolean;
 }

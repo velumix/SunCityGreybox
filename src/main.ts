@@ -21,6 +21,7 @@ import {
   LIVE_STUDIO_BUILDINGS,
   ROAD_POLYGONS,
 } from './data/surveyGeometry';
+import { MIAMI_REF_BUILDINGS, MIAMI_REF_LANDMARKS } from './data/miamiOverlay';
 import { PLANNED_BUILDINGS as INITIAL_PLANNED } from './data/plannedBuildings';
 import { renderMap } from './renderer';
 import type {
@@ -85,6 +86,7 @@ const layers: MapLayers = {
   existing: true,
   planned: true,
   turf: false,
+  miamiRef: false,
   grid: true,
   labels: true,
 };
@@ -160,6 +162,8 @@ function draw(): void {
     beachPolys: BEACH_POLYGONS,
     roadPolys: ROAD_POLYGONS,
     blockPolys: BLOCK_POLYGONS,
+    miamiRefBuildings: MIAMI_REF_BUILDINGS,
+    miamiRefLandmarks: MIAMI_REF_LANDMARKS,
     existing: LIVE_STUDIO_BUILDINGS,
     planned: plannedBuildings,
     turf: TURF_NODES,
